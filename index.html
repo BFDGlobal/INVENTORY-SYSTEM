@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Stock Management</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <h1>Item Stock Management</h1>
+    <table id="stockTable">
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Qty</th>
+                <th>Department</th>
+                <th>Remarks</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="stockTableBody">
+            <!-- Stock data will be loaded here -->
+        </tbody>
+    </table>
+
+    <h2>Update Stock</h2>
+    <form id="updateForm">
+        <label for="itemSelect">Select Item:</label>
+        <select id="itemSelect" required>
+            <!-- Options will be loaded dynamically -->
+        </select><br><br>
+
+        <label for="qtyUpdate">Quantity to Reduce:</label>
+        <input type="number" id="qtyUpdate" min="1" required><br><br>
+
+        <button type="submit">Update Stock</button>
+    </form>
+
+    <button id="generatePDF">Generate PDF</button>
+
+    <script>
+        // Placeholder for stock data (you'd fetch this from your database)
+        let stockData = [
+            {id: 1, item_name: 'Item A', qty: 50, department: 'Electronics', remarks: 'Popular item'},
+            {id: 2, item_name: 'Item B', qty: 30, department: 'Furniture', remarks: 'Limited stock'},
+            {id: 3, item_name: 'Item C', qty: 100, department: 'Clothing', remarks: 'New arrival'}
+        ];
+
+        // Function to display stock in the table
+        function loadStockData() {
+            const tableBody = document.getElementById('stockTableBody');
+            const itemSelect = document.getElementById('itemSelect');
+            tableBody.innerHTML = '';
+            itemSelect.innerHTML = '';
+            stockData.forEach(item => {
+                const row = `<tr>
+                    <td>${item.item_name}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.department}</td>
+                    <td>${item.remarks}</td>
+                    <td><button onclick="selectItem(${item.id})">Select</button></td>
+                </tr>`;
+                tableBody.innerHTML += row;
+
+                const option = `<option value="${item.id}">${item.item_name}</option>`;
+                itemSelect.innerHTML += option;
+            });
+        }
+
+        // Function to handle item selection and display in form
+        function selectItem(itemId) {
+            const item = stockData.find(i => i.id === itemId);
+            if (item) {
+                document.getElementById('itemSelect').value = item.id;
+                document.getElementById('qtyUpdate').value = 1; // Default reduce by 1
+            }
+        }
+
+        // Handle updating stock quantity
+        document.getElementById('updateForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const itemId = parseInt(document.getElementById('itemSelect').value);
+            const qtyUpdate = parseInt(document.getElementById('qtyUpdate').value);
+            const item = stockData.find(i => i.id === itemId);
+
+            if (item && item.qty >= qtyUpdate) {
+                item.qty -= qtyUpdate;
+                loadStockData(); // Refresh the table
+                alert(`Updated ${item.item_name} quantity by ${qtyUpdate}`);
+            } else {
+                alert('Invalid quantity or insufficient stock!');
+            }
+        });
+
+        // Generate PDF of current stock
+        document.getElementById('generatePDF').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.text("Item Stock Report", 20, 10);
+            let yPosition = 20;
+
+            stockData.forEach(item => {
+                doc.text(`${item.item_name} | ${item.qty} | ${item.department} | ${item.remarks}`, 20, yPosition);
+                yPosition += 10;
+            });
+
+            doc.save("stock_report.pdf");
+        });
+
+        // Initialize by loading stock data
+        loadStockData();
+    </script>
+</body>
+</html>
